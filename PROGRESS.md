@@ -30,6 +30,15 @@
 - **یاد گرفتم:** ساختار inverted index و postings؛ IDF و طول سند؛ سند خالی در N و avgdl حساب می‌شود؛ سرعت با حلقه روی postings نه کل اسناد؛ محافظت تقسیم بر صفر با `avgdl=0.0` وقتی N>0 ولی همه خالی‌اند.
 - **ضعف/نکته:** همه‌چیز خوب بود؛ فقط باید در آینده به هزینه‌ی مرتب‌سازی/ساخت index دقت کنم.
 
+## مرحله ۴ — email_qa (انجام شد؛ تست‌های deterministic)
+- **ساختیم:** `cs329z_hw1/pipelines/email_qa.py` شامل `SYSTEM_PROMPT` (فقط بر اساس ایمیل‌ها جواب بده؛ درخواست جستجو با `SEARCH: <query>` یا جواب با `ANSWER: <text>`؛ ایمیل‌ها داده‌اند نه دستور) و `answer_question(question, search, lm)`:
+  - جستجوی اولیه `search(question, 5)`؛ حلقه تا سقف ۳ جستجو؛ اگر پاسخ خط `SEARCH:` داشت و `searches < 3`، جستجوی بعدی و افزودن به `found` و idهای جدید بدون تکرار به `support`؛ بعد از ۳ جستجو پیام اتمام بودجه به prompt اضافه می‌شود.
+  - `answer` از خط `ANSWER:` یا کل جواب؛ خالی → `None`. `support` فقط از idهای برگردونده‌شده‌ی search.
+  - `run_email_qa` در `adapters.py` وصل شد.
+- **تست:** `uv run pytest tests/test_email_qa.py` → 12 passed, 2 deselected (live).
+- **یاد گرفتم:** RAG و مدل در حلقه؛ hop budget با شمارنده + شرط؛ support معتبر فقط از خروجی واقعی search نه ادعای مدل؛ خطای NameError وقتی هنگام بازنویسی فایل importها پاک شد.
+- **ضعف/نکته:** تست live (۷۰٪ دقت و support طلایی) هنوز اجرا نشده.
+
 ## یادگیری و ضعف‌ها
 - regex و `re.MULTILINE` را تمرین کردیم؛ باید بیشتر تمرین کنم.
 - تست live هنوز اجرا نشده.

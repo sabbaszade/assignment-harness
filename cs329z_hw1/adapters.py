@@ -43,6 +43,7 @@ from cs329z_hw1.pipelines.priority import classify_priority, parse_priority_repl
 from cs329z_hw1.pipelines.daily_digest import make_daily_digest
 from cs329z_hw1.pipelines.bm25 import build_index
 from cs329z_hw1.pipelines.bm25 import build_index, search_index
+from cs329z_hw1.pipelines.email_qa import answer_question
 
 # ======================================================================
 # Part 1: LLM pipelines
@@ -143,7 +144,7 @@ def run_email_qa(
       contain an accepted answer, and the ``support`` of every correct
       answer includes at least one gold email.
     """
-    raise NotImplementedError
+    return answer_question(question, search, lm)
 
 
 # ======================================================================
