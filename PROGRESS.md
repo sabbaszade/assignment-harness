@@ -24,6 +24,12 @@
 - **یاد گرفتم:** محدودیت طول باید در prompt باشد نه با بریدن متن؛ خروجی خالی هم `str` است و تست deterministic را پاس می‌کند؛ خطای IndentationError در `adapters.py` (فاصله‌ی اضافه = نقش آکولاد در Python).
 - **ضعف/نکته:** دفاع prompt injection فعلاً فقط یک جمله در prompt است (خواست از مدل، نه قفل)؛ تست‌های live هنوز اجرا نشده.
 
+## مرحله ۳ — bm25 (انجام شد؛ همه deterministic)
+- **ساختیم:** `cs329z_hw1/pipelines/bm25.py` شامل `build_index(docs)` (postings با `Counter(tokenize(doc))`، `doc_len` با احتساب سند خالی، `n` و `avgdl`) و `search_index(index, query, k)` (توکنایز query، `set` برای یکتاسازی، فقط حلقه روی postings کلمه‌های query، IDF لوسین، `k1=1.5` و `b=0.75`، مرتب‌سازی `(-score, doc_id)`، خروجی `(int, float)`). هر دو در `adapters.py` وصل شدند.
+- **تست:** `uv run pytest tests/test_bm25.py` → 18 passed in 8.97s (شامل تست‌های سرعت آرشیو).
+- **یاد گرفتم:** ساختار inverted index و postings؛ IDF و طول سند؛ سند خالی در N و avgdl حساب می‌شود؛ سرعت با حلقه روی postings نه کل اسناد؛ محافظت تقسیم بر صفر با `avgdl=0.0` وقتی N>0 ولی همه خالی‌اند.
+- **ضعف/نکته:** همه‌چیز خوب بود؛ فقط باید در آینده به هزینه‌ی مرتب‌سازی/ساخت index دقت کنم.
+
 ## یادگیری و ضعف‌ها
 - regex و `re.MULTILINE` را تمرین کردیم؛ باید بیشتر تمرین کنم.
 - تست live هنوز اجرا نشده.
