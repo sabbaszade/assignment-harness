@@ -1,8 +1,8 @@
 # PROGRESS
 
 ## وضعیت کلی
-- مرحله‌ی فعلی: ۵ تمام شد؛ آماده‌ی مرحله‌ی ۶
-- مرحله‌های تمام‌شده: ۰، ۱، ۲، ۳، ۴، ۵ (فقط تست‌های deterministic؛ liveها اجرا نشده‌اند)
+- مرحله‌ی فعلی: ۶ تمام شد؛ آماده‌ی مرحله‌ی ۷
+- مرحله‌های تمام‌شده: ۰، ۱، ۲، ۳، ۴، ۵، ۶ (فقط تست‌های deterministic؛ liveها اجرا نشده‌اند)
 
 ## مرحله ۰ — راه‌اندازی
 - [x] سؤال‌های سطح Python و سیستم‌عامل (Terminal/PowerShell: راحت؛ Git: نصب و وصل به پروژه؛ Python: آشنا با dict/list/venv/pytest؛ Windows 11)
@@ -49,6 +49,17 @@
 - **تست:** `uv run pytest tests/test_tool_registry.py` → 44 passed in 0.40s.
 - **یاد گرفتم:** ابزار = تابع + JSON Schema؛ تفکیک validate از execute؛ چرا ابزار نامعتبر نباید اجرا شود (side effect/time/امنیت)؛ پایتون آرگومان‌ها را قبل از ورود به تابع bind می‌کند (کلید اضافه → TypeError بدون اجرا) ولی نوع را چک نمی‌کند (echo با text=5 بدون validate → status ok و content "5" و ثبت در fx.calls)؛ گرفتن خطای ابزار برای ادامه‌ی کار مدل؛ indentation متدهای جدید را با دقت چک کن.
 - **ضعف/نکته:** دو بار خطای indentation در افزودن متدهای کلاس (`validate` داخل `schemas` و `execute` با ۱۲ فاصله) رخ داد؛ باید قبل از اجرای تست، تراز متدها چک شود.
+
+## مرحله ۶ — tool_protocol (انجام شد؛ تست‌های deterministic)
+- **ساختیم:** `cs329z_hw1/agent/protocol.py`:
+  - فرمت فراخوانی: بلوک `<tool_call>` / `</tool_call>` هر نشانگر در خط خودش و JSON یک‌خطی `{"name": ..., "args": {...}}` با `json.dumps(..., ensure_ascii=False)`.
+  - `format_tool_call(text, call)`: بلوک را می‌سازد و اگر `text` خالی نباشد قبلش می‌گذارد؛ `call` تغییر نمی‌کند.
+  - `render_tools(schemas)`: `CALL_INSTRUCTIONS` + لیست ابزارها از روی schemas (نام، توضیح، `parameters` با `json.dumps`) + مثال فرمت.
+  - `parse_response(reply)`: `_OPEN`/`_CLOSE` با `re.MULTILINE` و `^...$` (نشانگر خط‌جدا)؛ صفر نشانگر → متن ساده (`error=None`)؛ بیش از یک نشانگر → `error` غیرخالی؛ یک نشانگر بدون پایان → `error`؛ `json.loads` + بررسی dict بودن/`name` رشته/`args` دیکشنری؛ حذف بلوک از متن و `.strip()`؛ هر خطا → `_failed` با `tool_call=None`؛ هیچ‌وقت exception بیرون نمی‌دهد.
+  - سه تابع در `adapters.py` وصل شدند.
+- **تست:** `uv run pytest tests/test_tool_protocol.py` → 60 passed, 1 deselected (live).
+- **یاد گرفتم:** `json.dumps/loads` برای حفظ انواع JSON و escape کردن خط‌ها؛ خاصیت escape خط باعث می‌شود نشانگر داخل آرگومان تودرتو در ابتدای خط واقعی نیفتد؛ بریدگی وسط آرگومان باید `error` بدهد نه متن ساده (تا ایجنت جواب نصفه را نهایی حساب نکند)؛ نشانگر خط‌جدا.
+- **ضعف/نکته:** تست live (۱۸ از ۲۰ فراخوانی درست با مدل واقعی) هنوز اجرا نشده؛ اگر مدل بلوک را داخل code fence بگذارد یا inline بنویسد parser آن را فراخوانی نمی‌بیند (طبق دستورالعمل باید خط‌جدا و بدون fence باشد).
 
 ## یادگیری و ضعف‌ها
 - regex و `re.MULTILINE` را تمرین کردیم؛ باید بیشتر تمرین کنم.
