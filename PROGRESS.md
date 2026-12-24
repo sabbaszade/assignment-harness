@@ -1,8 +1,8 @@
 # PROGRESS
 
 ## وضعیت کلی
-- مرحله‌ی فعلی: ۰ (راه‌اندازی، بدون کدنویسی)
-- مرحله‌های تمام‌شده: —
+- مرحله‌ی فعلی: ۵ تمام شد؛ آماده‌ی مرحله‌ی ۶
+- مرحله‌های تمام‌شده: ۰، ۱، ۲، ۳، ۴، ۵ (فقط تست‌های deterministic؛ liveها اجرا نشده‌اند)
 
 ## مرحله ۰ — راه‌اندازی
 - [x] سؤال‌های سطح Python و سیستم‌عامل (Terminal/PowerShell: راحت؛ Git: نصب و وصل به پروژه؛ Python: آشنا با dict/list/venv/pytest؛ Windows 11)
@@ -38,6 +38,17 @@
 - **تست:** `uv run pytest tests/test_email_qa.py` → 12 passed, 2 deselected (live).
 - **یاد گرفتم:** RAG و مدل در حلقه؛ hop budget با شمارنده + شرط؛ support معتبر فقط از خروجی واقعی search نه ادعای مدل؛ خطای NameError وقتی هنگام بازنویسی فایل importها پاک شد.
 - **ضعف/نکته:** تست live (۷۰٪ دقت و support طلایی) هنوز اجرا نشده.
+
+## مرحله ۵ — tool_registry (انجام شد؛ همه deterministic)
+- **ساختیم:** `cs329z_hw1/agent/registry.py` شامل کلاس `ToolRegistry`:
+  - `__init__(tools)`: ذخیره‌ی `ToolSpec`ها در dict `name -> spec` (ترتیب درج حفظ می‌شود).
+  - `schemas()`: لیست dictهای دقیقاً با کلیدهای `name`, `description`, `parameters` به ترتیب ثبت.
+  - `validate(name, args)`: اسم ناشناس → `ToolResult("unknown_tool", ...)`؛ اعتبارسنجی آرگومان با `jsonschema.validate(..., cls=jsonschema.Draft202012Validator)` و گرفتن `ValidationError`/`Exception` → `invalid_args` با content غیرخالی؛ درست → `None`؛ هرگز ابزار را اجرا نمی‌کند.
+  - `execute(name, args)`: اول `validate`؛ اگر خطا بود همان را برمی‌گرداند؛ وگرنه `fn(**args)` در `try`؛ موفق → `ToolResult("ok", str(value))`؛ exception → `ToolResult("tool_error", ... شامل str(exc))`؛ هرگز exception بیرون نمی‌دهد.
+  - `run_tool_registry` در `adapters.py` به `ToolRegistry(tools)` وصل شد.
+- **تست:** `uv run pytest tests/test_tool_registry.py` → 44 passed in 0.40s.
+- **یاد گرفتم:** ابزار = تابع + JSON Schema؛ تفکیک validate از execute؛ چرا ابزار نامعتبر نباید اجرا شود (side effect/time/امنیت)؛ پایتون آرگومان‌ها را قبل از ورود به تابع bind می‌کند (کلید اضافه → TypeError بدون اجرا) ولی نوع را چک نمی‌کند (echo با text=5 بدون validate → status ok و content "5" و ثبت در fx.calls)؛ گرفتن خطای ابزار برای ادامه‌ی کار مدل؛ indentation متدهای جدید را با دقت چک کن.
+- **ضعف/نکته:** دو بار خطای indentation در افزودن متدهای کلاس (`validate` داخل `schemas` و `execute` با ۱۲ فاصله) رخ داد؛ باید قبل از اجرای تست، تراز متدها چک شود.
 
 ## یادگیری و ضعف‌ها
 - regex و `re.MULTILINE` را تمرین کردیم؛ باید بیشتر تمرین کنم.

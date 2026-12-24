@@ -41,9 +41,9 @@ from cs329z_hw1.types import (
 )
 from cs329z_hw1.pipelines.priority import classify_priority, parse_priority_reply
 from cs329z_hw1.pipelines.daily_digest import make_daily_digest
-from cs329z_hw1.pipelines.bm25 import build_index
 from cs329z_hw1.pipelines.bm25 import build_index, search_index
 from cs329z_hw1.pipelines.email_qa import answer_question
+from cs329z_hw1.agent.registry import ToolRegistry
 
 # ======================================================================
 # Part 1: LLM pipelines
@@ -176,7 +176,7 @@ def run_tool_registry(tools: list[ToolSpec]) -> Any:
       ``fn(**args)``: status "ok", ``content == str(return value)``.
     * The registry keeps working after any of these outcomes.
     """
-    raise NotImplementedError
+    return ToolRegistry(tools)
 
 
 def run_render_tools(schemas: list[dict]) -> str:
